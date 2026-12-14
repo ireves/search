@@ -114,7 +114,7 @@ Then, in `/plugin`, open **Marketplaces**, select **ireves-search** and choose *
 
 ## 6. Keep searches manual
 
-Both skills only run when you type `/better-search` or `/uni-search`. Claude won't start them by itself (set by `disable-model-invocation: true` in each `SKILL.md`).
+Both skills only run when you type `/better-search` or `/uni-search`. Claude won't start them by itself (set by `disable-model-invocation: true` in each `SKILL.md`). `/job-search` is the exception: the daily scheduled task needs Claude to open it, so it relies on its description instead.
 
 To stop Claude calling the connector's tools without a skill:
 

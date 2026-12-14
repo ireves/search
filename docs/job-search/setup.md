@@ -40,7 +40,7 @@ The job search tool, `run_job_search`, is part of the Search connector, so it us
    - In Claude Code, run `/plugin` and update or install `search@ireves-search`.
 2. Check the Search connector is connected and signed in (**Settings** > **Connectors**).
    - Claude reads the connector's tool list when it connects. If `run_job_search` doesn't show up, disconnect the Search connector and connect it again.
-3. Only the `/job-search` skill uses `run_job_search`. The tool's description and the connector's instructions tell Claude never to call it otherwise, and the skill only runs when you or the scheduled task type `/job-search`.
+3. Only the `/job-search` skill uses `run_job_search`. The tool's description and the connector's instructions tell Claude never to call it otherwise, and the skill's description tells Claude to run it only when you or the scheduled task type `/job-search`. It is the one search skill without `disable-model-invocation`, because a scheduled task can't start a skill that has it.
 
 Your search preferences and Claude's memory notes live on the connector's own page, [search-connector.vercel.app/preferences](https://search-connector.vercel.app/preferences), not in Notion. Reading them there costs no Notion searches. Claude reads them, and saves memory notes, through the Search connector's `job_search_notes` tool. To move them from Notion, once:
 
