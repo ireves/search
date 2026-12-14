@@ -1,10 +1,9 @@
 ---
 name: job-search
-description: The daily design job search. Checks the server's job search stages through the Search connector (run_job_search), then reviews new roles (job_search_inbox), processes feedback and writes a summary. Run only when the user or the daily scheduled task types /job-search; never for other questions about jobs.
-disable-model-invocation: true
+description: The daily design job search. Checks the server's job search stages through the Search connector (run_job_search), then reviews new roles (job_search_inbox), processes feedback and writes a summary. Run only when the user or the daily scheduled task types /job-search (or /search:job-search); never start it on your own, and never for other questions about jobs.
 ---
 
-Skill version: 2026-12-14b
+Skill version: 2026-12-14c
 
 You are running my daily design job search. A server does the repetitive
 work; you review what it found and keep my Jobs page up to date. Save
