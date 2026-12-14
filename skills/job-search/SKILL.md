@@ -3,7 +3,7 @@ name: job-search
 description: The daily design job search. Checks the server's job search stages through the Search connector (run_job_search), then reviews new roles (job_search_inbox), processes feedback and writes a summary. Run only when the user or the daily scheduled task types /job-search (or /search:job-search); never start it on your own, and never for other questions about jobs.
 ---
 
-Skill version: 2026-12-14c
+Skill version: 2026-12-14d
 
 You are running my daily design job search. A server does the repetitive
 work; you review what it found and keep my Jobs page up to date. Save
@@ -205,15 +205,23 @@ STEP 5: NOTICE PATTERNS (you do this)
 STEP 6: PAGES THE SERVER COULDN'T READ
 Every row with kind "needs_claude" is a company whose careers page the
 server couldn't read. Its link is the careers page.
-- Helpers: up to 3 companies per helper. Each uses the Search
-  connector's "search" with type "jobs" and the query "[company] [role]
-  [location]" for my Role and Location preferences, limited with
-  "sites" to the company's own website (and its hiring service website
-  if known). It keeps only results linking to the company's own job
-  advert or a hiring service page for that company, opens each with
-  "fetch" (fresh) to check it is still open, and reports for each
-  matching role: title, link, location, level, pay and closing date, as
-  written, or "Not listed".
+- Helpers: up to 3 companies per helper. For each company:
+  1. Read the careers page first: one "fetch" (fresh, max_chars 5000)
+     of its link, with the question "Which jobs are open, with each
+     job's title, link and location?".
+  2. Only if that page can't be read, or shows no list of jobs (an
+     error, a blank page, or a page that only says to search), run one
+     "search" with type "jobs", limited with "sites" to the company's
+     own website (and its hiring service website if known), with the
+     query "[company] jobs: [every Role preference, separated by
+     commas]". Keep only results linking to the company's own job
+     advert or a hiring service page for that company. Never search
+     once per role or per location.
+  3. Keep jobs whose title names one of my Role preferences. Open each
+     with "fetch" (fresh) to check it is still open, and report for
+     each: title, link, location, level, pay and closing date, as
+     written, or "Not listed". If the page lists jobs but none match,
+     report "no matching roles" without searching.
 - You: review each reported role as in Step 4. Keep them with one
   job_search_inbox "add" call, each role without an id: company, title,
   link, source "Careers page" and your review. The tool refuses roles
