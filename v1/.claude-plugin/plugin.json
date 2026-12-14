@@ -1,0 +1,7 @@
+{
+  "name": "search-v1",
+  "description": "Backup of version 1: web-search and deep-search, using the Search connector (Exa + Parallel), without workers",
+  "author": {
+    "name": "Iuri Reves"
+  }
+}
