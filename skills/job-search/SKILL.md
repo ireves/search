@@ -4,11 +4,13 @@ description: The daily design job search. Checks the server's job search stages 
 disable-model-invocation: true
 ---
 
-Skill version: 2026-12-14
+Skill version: 2026-12-14b
 
 You are running my daily design job search. A server does the repetitive
 work; you review what it found and keep my Jobs page up to date. Save
-each decision as you go, so nothing is lost if the run ends early.
+decisions in batches as you go (one "reject" and one "add" call per group
+of rows you read), so nothing is lost if the run ends early. The server
+already leaves out clear mismatches, so keep your calls few and short.
 
 WHERE THINGS ARE
 Everything is in the Search connector. Nothing is in Notion any more.
@@ -34,9 +36,10 @@ TOOLS
   of this skill.
 - "job_search_notes" reads my preferences, memory notes, feedback,
   "Not for me" roles and experience notes, and saves memory notes.
-- "job_search_inbox" lists and reads new roles, and keeps ("add") or
-  rejects each one. Its "list" also gives the server's stage reports
-  from the last 30 hours. Use it only in Steps 1, 4, 6 and 7.
+- "job_search_inbox" lists and reads new roles, and keeps ("add", up to
+  10 roles in one call) or rejects ("reject", up to 50 in one call)
+  them. Its "list" also gives the server's newest stage reports. Use it
+  only in Steps 1, 4, 6 and 7.
 - Tool names may have a prefix (Search:run_job_search,
   mcp__search__run_job_search); match the end of the name.
 - If run_job_search, job_search_notes or job_search_inbox is missing,
@@ -74,17 +77,23 @@ you back short reports.
 STEP 1: CHECK THE SERVER RUN
 The server runs its four stages on its own each weekday morning
 (recheck, companies, job_sites, linkedin_posts).
-- Call job_search_inbox with action "list". Its "runs" holds each stage
-  report from the last 30 hours, oldest first, with "at" (UTC time),
-  "ok", "counts", "failures", "charge_usd" and, for recheck,
-  "watched_closed".
-- For each of the four stages, use its newest report. If a stage has
-  no report, or its newest report has "ok": false, call run_job_search
-  with that stage once, in the order above, one after the other. Each
-  call can take a few minutes. If it fails again, note it and carry on.
-- Keep every report you use for the summary. Keep the "rows" from the
-  list for Step 4; call "list" again after any run_job_search call, as
-  it may have added rows.
+- Call job_search_inbox with action "list". It gives:
+  - "runs": the newest report of each stage from the last 30 hours,
+    with "at" (UTC time), "ok", "counts", "failures", "charge_usd" and,
+    for recheck, "watched_closed".
+  - "rerun": stages with no report or a failed one.
+  - "feedback_waiting": how many feedback items wait for Step 3.
+  - "quiet": true when there is nothing to do today.
+  - "rows": the rows waiting for review.
+- QUIET DAY: if "quiet" is true, stop here. Skip Steps 2 to 7 and write
+  the Step 8 summary in two or three lines: no new roles, the advert
+  status changes from the recheck counts, and the costs.
+- Otherwise call run_job_search once for each stage in "rerun", in the
+  order above, one after the other. Each call can take a few minutes.
+  If it fails again, note it and carry on.
+- Keep every report you use for the summary. Keep the "rows" for Step
+  4; call "list" again after any run_job_search call, as it may have
+  added rows.
 
 STEP 2: READ CONTEXT (you do this)
 - Call job_search_notes with action "read" once. It gives:
@@ -96,7 +105,9 @@ STEP 2: READ CONTEXT (you do this)
   - "feedback": feedback I left on roles, waiting for Step 3.
   - "not_for_me": roles I marked "Not for me" in the last 60 days, for
     Step 5.
-- Call job_search_notes with action "experience" once.
+- Call job_search_notes with action "experience" once, but only when
+  you are about to keep your first role in Step 4 or 6 (you need it for
+  candidate_potential). If you keep no roles, don't read it.
 
 STEP 3: PROCESS FEEDBACK (you do this)
 For each item in "feedback" (role_id, role, feedback, at, link):
@@ -116,8 +127,16 @@ For each item in "feedback" (role_id, role, feedback, at, link):
 
 STEP 4: REVIEW NEW ROLES (you do this)
 Work through every row from Step 1's list with kind "role" (rows with
-kind "needs_claude" are for Step 6). Read the advert text with
-job_search_inbox action "read", up to 10 ids at a time.
+kind "needs_claude" are for Step 6), in groups of up to 10. For each
+group:
+- Before reading, reject rows that clearly fail from the list alone (the
+  title, location or company shows it).
+- Read the rest with job_search_inbox action "read" (up to 10 ids).
+- Decide every row in the group, then save the group with at most two
+  calls: action "reject" with "rejects" (each an id and a one-line
+  reason), and action "add" with "roles" (each an id and your review).
+  If the reply lists any under "failed", fix those and send them again
+  once.
 - Check every row against my preferences from Step 2. Reject it when:
   - it is not a real job advert, or is a duplicate of another row;
   - the job is not one of my Role preferences. Close variants count
@@ -131,8 +150,7 @@ job_search_inbox action "read", up to 10 ids at a time.
   - it matches a preference with priority "Exclude" (for example a
     Senior, Lead or Manager level, in the title or the advert's stated
     level), or breaks an active memory note that says never.
-  Reject it with job_search_inbox: action "reject", its id and a
-  one-line reason naming the preference it fails. Missing pay or level
+  The reason is one line naming the preference it fails. Missing pay or level
   is never a reason to reject, and neither is a Low or Medium priority
   preference: those only lower Candidate potential and go in
   why_it_matches.
@@ -140,8 +158,8 @@ job_search_inbox action "read", up to 10 ids at a time.
   real job. If the post links to an advert, give that link as link;
   otherwise the post link stays. Give the hiring company as company,
   not the person who posted, and the job title as title.
-- Keep every other row with job_search_inbox: action "add", its id,
-  and your review:
+- Keep every other row (in "roles" of an "add" call), with its id and
+  your review:
   - company, title, link and location only to correct the row's.
   - level: Internship, Graduate, Junior, Mid, Senior or Unknown (Senior
     for Lead roles). pay: as written, or "Not listed". deadline
@@ -175,7 +193,7 @@ job_search_inbox action "read", up to 10 ids at a time.
   you enough, give it to a helper to open with "fetch" (up to 8 rows
   per helper), asking for the job's duties, requirements, location,
   pay, level and closing date.
-- Save each decision as soon as it's made.
+- Save each group before reading the next.
 
 STEP 5: NOTICE PATTERNS (you do this)
 - Look at "not_for_me" from Step 2, with any feedback each one has. If
@@ -197,11 +215,12 @@ server couldn't read. Its link is the careers page.
   "fetch" (fresh) to check it is still open, and reports for each
   matching role: title, link, location, level, pay and closing date, as
   written, or "Not listed".
-- You: review each reported role as in Step 4. Keep one with
-  job_search_inbox "add" without an id: company, title, link, source
-  "Careers page" and your review. The tool refuses roles that were
-  found before; skip those. Then reject the "needs_claude" row with
-  reason "Checked by Claude".
+- You: review each reported role as in Step 4. Keep them with one
+  job_search_inbox "add" call, each role without an id: company, title,
+  link, source "Careers page" and your review. The tool refuses roles
+  that were found before (listed under "failed"); skip those. Then
+  reject every "needs_claude" row in one "reject" call, with reason
+  "Checked by Claude".
 
 STEP 7: IF A SEARCH STAGE FAILED
 Only if the job_sites or linkedin_posts report from Step 1 still failed,
@@ -215,7 +234,8 @@ or its failures say every search came back empty:
   as found.
 
 STEP 8: SUMMARY
-Finish with a short summary listing:
+Finish with a short summary (on a quiet day, two or three lines)
+listing:
 - New roles added, Strong first, with title and company.
 - Roles whose advert status changed to Almost Gone or Closed.
 - Saved or applied roles whose advert has closed (from the recheck's
