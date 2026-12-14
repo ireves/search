@@ -4,17 +4,15 @@ The prompt for the daily Claude run (plan section 6). It replaces the old "Job F
 
 ## Setting it up
 
-1. Finish `setup.md` first, including section 4 (the search plugin updated and the Search connector signed in).
-2. Create a scheduled task in Claude, daily, early morning UK time.
+1. Add the toolkit's Search connector in Claude and sign in, and update the search plugin.
+2. Create a scheduled task in Claude, weekdays, at 06:00 UK time or later (the server's stages run before then).
    - Model: Sonnet, as the old task used.
-   - Connectors: Search, Notion, Indeed.
+   - Connectors: Search (the toolkit's Search tool), Indeed.
 3. Use this as the prompt:
 
    ```text
    /job-search
    ```
-
-4. For the first few days, run it beside the old Job Finder task (which writes only to the old databases) and compare the results. Then turn the old task off for good.
 
 ## The instructions
 

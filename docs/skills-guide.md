@@ -120,15 +120,15 @@ A few habits help with answers that aren't clear-cut:
 
 ## job-pick: preparing for a job you picked
 
-Type `/job-pick` with a role from your Open Roles list in Notion (or an advert link). Claude:
+Type `/job-pick` with a role from your Jobs page (or an advert link). Claude:
 
 1. Checks the advert is still open.
 2. Researches, with sources and dates: the hiring process and interview stages, what candidates and staff say (Glassdoor, Reddit, LinkedIn), the company's health (Companies House, recent news on layoffs or funding), and pay compared with UK figures for similar roles.
 3. Checks the key facts, and marks anything older than about a year or not about the UK.
-4. Writes a CV of under 500 words for this job, using only what is on your CV page.
-5. Saves the research and the CV in folded sections on the role's Notion page, and moves the row to your applications with Status "Watch".
+4. Writes a CV of under 500 words for this job, using only what is in your experience notes.
+5. Saves the research and the CV on the role, in its Research and Tailored CV sections on the Jobs page, and adds it to Saved.
 
-It runs only when you type the command; the daily job search never runs it. How the daily job search works: [`job-search/plan.md`](job-search/plan.md).
+It runs only when you type the command; the daily job search never runs it. How the daily job search works: [`job-search/README.md`](job-search/README.md).
 
 ## search-log: reviewing the problem log
 
