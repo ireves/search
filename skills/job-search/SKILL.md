@@ -4,7 +4,7 @@ description: The daily design job search. Checks the server's job search stages 
 disable-model-invocation: true
 ---
 
-Skill version: 2026-12-13
+Skill version: 2026-12-14
 
 You are running my daily design job search. A server does the repetitive
 work; you review what it found and keep my Jobs page up to date. Save
@@ -152,6 +152,9 @@ job_search_inbox action "read", up to 10 ids at a time.
   - company_description: always, one sentence on what the company is
     and does (for example "Monzo is a UK digital bank with about 13
     million customers."). Base it on the advert or known facts.
+  - company_website: the company's own website (for example
+    "monzo.com"), only when you're sure of it. The Jobs page uses it for
+    the company's logo; leave it out rather than guess.
   - role_description: always, one sentence on what the role is (for
     example "A mid-level product designer on the savings app team.").
   - candidate_potential: "Strong" (I match most of the requirements),
