@@ -13,7 +13,7 @@ Both skills use your Search connector, which combines two search engines:
 
 The connector decides which engine to use, removes duplicates and trims results, so Claude only sees what's relevant.
 
-**Problem log.** When something goes wrong during a search (an engine is down, a key is rejected, a page can't be read, a worker stops early), every search skill saves a short note of it to your connector's problem log (search-report saves its whole report there too), without asking or interrupting the answer. The note says what you asked, whether it followed earlier questions (and what they were), and which call failed. The connector itself records each call's search engines, settings and errors, so the note stays short. With Supabase set up, Claude can read the log back. This makes later problems easier to track down. Where to find it: [`connector-setup.md`](connector-setup.md#problems).
+**Problem log.** When something goes wrong during a search (an engine is down, a key is rejected, a page can't be read, a worker stops early), every search skill saves a short note of it to your connector's problem log (search-report saves its whole report there too), without asking or interrupting the answer. The note says what you asked, whether it followed earlier questions (and what they were), and which call failed. The connector itself records each call's search engines, settings and errors, so the note stays short. Claude can read the log back with `/search-log`. This makes later problems easier to track down. It is kept in the toolkit Search tool's own database.
 
 A few habits help with answers that aren't clear-cut:
 
@@ -132,12 +132,12 @@ It runs only when you type the command; the daily job search never runs it. How 
 
 ## search-log: reviewing the problem log
 
-**When it's used:** when you type `/search-log`, or ask Claude to check or review the search problem log or earlier search errors. In the Claude app it may show as `/search:search-log`. It needs the Supabase connector switched on.
+**When it's used:** when you type `/search-log`, or ask Claude to check or review the search problem log or earlier search errors. In the Claude app it may show as `/search:search-log`. It needs the Search connector switched on.
 
 **What it does:**
 
-1. Reads the problem log from Supabase (the last 14 days, unless you name another period), including the record of each search that went wrong.
-2. Checks each entry against the history of changes to the tool, so it doesn't count something as a fault when it simply didn't exist yet when the entry was logged. Every change is recorded in Supabase, with what it was meant to fix.
+1. Reads the problem log through the Search connector (the last 14 days, unless you name another period), including the record of each search that went wrong.
+2. Checks each entry against the history of changes to the tool, so it doesn't count something as a fault when it simply didn't exist yet when the entry was logged. Every change is recorded in the log, with what it was meant to fix.
 3. Groups the problems by cause and counts how often each happens, and whether earlier fixes worked.
 4. Explains the likely cause of each, says whether that's seen in the log or a guess, and suggests a fix.
 5. Asks which fixes you want. It changes nothing until you say so.
