@@ -3,7 +3,7 @@ name: job-pick-worker
 description: Runs Search connector calls (search, fetch, verify) exactly as briefed by the job-pick skill, to research one job and its employer, and returns a short digest of what the pages say, with links and dates. Makes no judgement calls. Use only when the job-pick skill sends it a brief.
 model: claude-haiku-5-5
 maxTurns: 15
-tools: mcp__Search, mcp__search, ToolSearch
+tools: mcp__Better_Search, mcp__Search, mcp__search, ToolSearch
 background: true
 ---
 
