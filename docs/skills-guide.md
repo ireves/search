@@ -46,7 +46,7 @@ A few habits help with answers that aren't clear-cut:
 
 ## uni-search: sourced research
 
-**When it's used:** when you type `/uni-search` followed by your question. If Claude thinks it would help and you haven't typed it, Claude asks first and only goes ahead if you say yes. Your yes covers uni-search for the rest of that conversation. If you say no, Claude carries on without it and doesn't ask again.
+**When it's used:** when you type `/uni-search` followed by your question. If Claude thinks it would help and you haven't typed it, Claude asks first and only goes ahead if you say yes. Your yes covers uni-search for the rest of that conversation. If you say no, Claude carries on without it, but it can ask again later in the conversation.
 
 **Rules for both options:**
 
@@ -109,7 +109,7 @@ A few habits help with answers that aren't clear-cut:
 
 ## better-search: everyday searching
 
-**When it's used:** when you type `/better-search` followed by your question. If Claude thinks it would help and you haven't typed it, Claude asks first and only goes ahead if you say yes. Your yes covers better-search for the rest of that conversation. If you say no, Claude carries on without it and doesn't ask again.
+**When it's used:** when you type `/better-search` followed by your question. If Claude thinks it would help and you haven't typed it, Claude asks first and only goes ahead if you say yes. Your yes covers better-search for the rest of that conversation. If you say no, Claude carries on without it, but it can ask again later in the conversation.
 
 **What's different from uni-search:** the answer should still be accurate and useful, but Claude doesn't need to cite every point. It can combine sources, read between the lines, give its own view and make recommendations. Links are added where they help, such as the official page or a useful thread. Specific facts like prices, dates and versions still come from the search, never from memory. The answer reads like a normal chat reply rather than a report: it gets to the point, and anything it couldn't find or confirm gets a sentence or two at most, only when it matters.
 
