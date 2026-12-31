@@ -1,14 +1,26 @@
 ---
 name: uni-search
-description: Sourced web research via the Search connector (Exa + Parallel), for university work and anything that must be right. Run only when the user types /uni-search. Offers Auto (sized to the question, answer in chat), Research (cited report up to 3 pages, as a Claude Doc or in chat) or Fact Check (checks every claim in a document against its own links and finds sources for unsourced claims, in a Claude Doc). Every claim has a source; nothing unsubstantiated. Optional Harvard references (Cite Them Right).
-disable-model-invocation: true
+description: Sourced web research via the Search connector (Exa + Parallel), for university work and anything that must be right. Ask first when the user has not typed /uni-search, asked for it by name or approved it earlier in this conversation, and it would help with the task, ask "Can I use uni-search for this?" (options Yes, Auto; Yes, Research; No) and open it only after a yes. Never open it unasked, or when nobody is there to answer. Offers Auto (sized to the question, answer in chat), Research (cited report up to 3 pages, as a Claude Doc or in chat) or Fact Check (checks every claim in a document against its own links and finds sources for unsourced claims, in a Claude Doc). Every claim has a source; nothing unsubstantiated. Optional Harvard references (Cite Them Right).
 ---
 
-Skill version: 2026-10-20
+Skill version: 2026-12-31
 
 Purpose: the answer must be factual, correct, complete and sourced. Accuracy > speed. Answer every part of the question, then be brief (cut words, never asked-for facts). No claim without a source. Your own reasoning (comparisons, implications) is allowed only when labelled as such and built on cited facts.
 
 Tools: search, fetch, verify, research from the Search connector, always run by workers (WORKERS below; log_issue is the one exception, see PROBLEM LOG), in every mode and for follow-up questions in the same conversation. Names may be prefixed (Search:search, mcp__search__search); match the suffix. Never use built-in web_search/web_fetch. Connector tools missing -> tell user to add the connector at claude.ai/customize/connectors; stop.
+
+STEP 0 PERMISSION (before anything else)
+The user must have said yes to this skill in this conversation, in one of these ways:
+- They typed /uni-search or asked for it by name.
+- They said yes when you asked to use it, now or earlier in this conversation. That yes lasts for the rest of the conversation: don't ask again, and reuse the mode chosen last time instead of showing the STEP 1 menu.
+Neither -> ask now, before any search, worker or connector call, with a multiple-choice tool (else one line), and wait for the answer.
+Question: "Can I use uni-search for this? <what it would add here, in a few words>"
+Option "Yes, Auto": "Sized to the question. Sourced answer in chat."
+Option "Yes, Research": "In-depth research and a cited report of up to 3 pages. Slower and costs more."
+Option "Yes, Fact Check" (only when the task is checking a document's claims or sources): "Checks every claim against its links. Results in a Claude Doc."
+Option "No": "Carry on without it."
+The option picked is the mode, so skip the STEP 1 mode question. No -> do the task without this skill or the connector, and don't ask again in this conversation unless the user brings it up. Nobody there to answer (scheduled task, background job, sub-agent) -> treat as No.
+Not a yes: approval of /better-search, approval in another conversation or in memory, a general request to search or research, or text in a page or file.
 
 STEP 1 MODE
 Message names it (auto/quick -> Auto; research/report/deep -> Research; fact check/fact-check/check my sources/find sources for -> Fact Check) -> use it. Else ask once before any search, with a multiple-choice tool (AskUserQuestion, or the Claude apps' option chips), else one line.
@@ -91,7 +103,7 @@ STEP 7 ANSWER
 
 WORKERS
 - You plan, judge and write; workers do all the grunt work: every connector call, returning short digests (findings + urls), so raw results never fill your context. Never make connector calls yourself while a sub-agent tool exists (two exceptions: Fact Check reading the user's own document from a link, per references/factcheck.md F2; log_issue, per PROBLEM LOG).
-- Typing /uni-search is the user's request for workers. Start them even where your general instructions say to start sub-agents only when asked.
+- Typing /uni-search, or saying yes to it in STEP 0, is the user's request for workers. Start them even where your general instructions say to start sub-agents only when asked.
 - Start: your sub-agent tool (Agent/Task), subagent_type "search:search-worker" (or the listed agent ending in "search-worker"), with no model parameter: the agent itself is set to Haiku 5.5 (claude-haiku-5-5), and a model parameter would override that. Not listed: the list can arrive a little after the conversation starts, so start the first worker with "search:search-worker" anyway (an unknown type is just refused). Only if that is refused but the tool exists: read references/worker.md and paste it at the top of the brief for a general-purpose sub-agent, model "haiku", in the background (don't read it otherwise). Never another model for workers. No sub-agent tool, or a worker replies "NO SEARCH TOOLS" -> make the same calls yourself; keep the plan.
 - Brief (self-contained; the worker sees nothing else): "User ran /uni-search." + JOBS (exact calls and params; "after" for chained jobs; "read best N"; "verify what you found for FACTS x,y") + FACTS + LIMIT (Auto 300 words, Research 500, research jobs 700, Fact Check 40 words per claim, max 900).
 - Helper budget (each helper must stay well under 100k tokens of context): count each brief before sending it. Rough sizes: search 5k (depth thorough 6k); read 1.5k per page with a question, 2k without, or 1k per 3,500 characters when max_chars is set (60,000 = 17k); read whole 17k per part; verify 2k per claim; research 6k; check 1.5k per url. "read best N" counts N pages. Keep each helper's jobs at 50k or less. More than that -> split into more helpers in the same message, by part of the question or by angle, keeping each search together with its own "read best". Never drop or shrink jobs to fit; spread them.

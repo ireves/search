@@ -2,7 +2,7 @@
 
 Web research for Claude using Exa and Parallel (with optional TinyFish, Firecrawl, Apify and OpenAlex), through one custom connector you host on Vercel ([`connector/`](connector/)).
 
-- **Skills (version 2):** [`skills/better-search`](skills/better-search) (everyday, `/better-search`) and [`skills/uni-search`](skills/uni-search) (sourced research and large fact checks, `/uni-search`). Both run only when you type the command.
+- **Skills (version 2):** [`skills/better-search`](skills/better-search) (everyday, `/better-search`) and [`skills/uni-search`](skills/uni-search) (sourced research and large fact checks, `/uni-search`). Both run when you type the command. Claude can also suggest one, but it asks you first.
 - **Diagnostics:** [`skills/search-report`](skills/search-report) (`/search-report`) writes a step-by-step record of a search run, including every tool call and worker output, lists likely problems, and saves the report to the problem log.
 - **Problem log review:** [`skills/search-log`](skills/search-log) (`/search-log`, or ask Claude to review the search problem log) reads the log through the Search connector, groups the problems, explains likely causes and suggests fixes, then waits for your go-ahead before changing anything.
 - **Job Pick:** [`skills/job-pick`](skills/job-pick) (`/job-pick`) researches a job you picked from the daily job search (hiring process, reviews, company health, pay), writes a tailored CV from your experience notes and adds the role to Saved on your Jobs page, with its own Haiku worker ([`agents/job-pick-worker.md`](agents/job-pick-worker.md)). Runs only when you type the command.
