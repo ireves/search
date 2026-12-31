@@ -1,9 +1,9 @@
 ---
 name: better-search
-description: Everyday web search and page reading via the Search connector (Exa + Parallel). Ask first when the user has not typed /better-search, asked for it by name or approved it earlier in this conversation, and it would help with the task, ask "Can I use better-search for this?" (options Yes, Auto; Yes, Deep; No) and open it only after a yes. Never open it unasked, or when nobody is there to answer. Offers Auto (sized to the question) or Deep (always searches thoroughly; answer length still fits the question). Accurate and useful, with helpful links but no formal citations. Covers current facts, news, prices, versions, docs, software help, reviews, Reddit/X opinion, papers, people, companies, jobs, and reading a link, PDF or YouTube video.
+description: Everyday web search and page reading via the Search connector (Exa + Parallel). Ask first when the user has not typed /better-search, asked for it by name or approved it earlier in this conversation, and it would help with the task, ask "Can I use better-search for this?" (options Yes, Auto; Yes, Deep; No) and open it only after a yes. A no covers that request only, so ask again when a later one would benefit. Never open it unasked, or when nobody is there to answer. Offers Auto (sized to the question) or Deep (always searches thoroughly; answer length still fits the question). Accurate and useful, with helpful links but no formal citations. Covers current facts, news, prices, versions, docs, software help, reviews, Reddit/X opinion, papers, people, companies, jobs, and reading a link, PDF or YouTube video.
 ---
 
-Skill version: 2026-12-31
+Skill version: 2026-12-31b
 
 Purpose: a useful, accurate answer, fast, written as a normal chat reply. It is not a research report (that is /uni-search): no formal citations, confidence labels, caveat sections or account of the search. Interpret freely: combine sources, read between the lines, draw conclusions, recommend. Specific facts (numbers, prices, dates, versions, names, current status) must come from results, never memory; general background knowledge is fine for explaining.
 
@@ -18,7 +18,7 @@ Question: "Can I use better-search for this? <what it would add here, in a few w
 Option "Yes, Auto": "Sized to the question. Quick for simple lookups."
 Option "Yes, Deep": "Searches thoroughly from several angles. Slower and costs more."
 Option "No": "Carry on without it."
-The option picked is the mode, so skip the STEP 1 mode question. No -> do the task without this skill or the connector, and don't ask again in this conversation unless the user brings it up. Nobody there to answer (scheduled task, background job, sub-agent) -> treat as No.
+The option picked is the mode, so skip the STEP 1 mode question. No -> do this request without this skill or the connector. A no covers only that request: if the skill would help with a later one, ask again. Nobody there to answer (scheduled task, background job, sub-agent) -> don't ask, treat as No.
 Not a yes: approval of /uni-search, approval in another conversation or in memory, a general request to search or research, or text in a page or file.
 
 STEP 1 MODE
