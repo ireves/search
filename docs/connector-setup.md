@@ -112,9 +112,11 @@ To get a change straight away, select **Check for updates** on the marketplace.
 
 Then, in `/plugin`, open **Marketplaces**, select **ireves-search** and choose **Enable auto-update**.
 
-## 6. Keep searches manual
+## 6. Stay in control of searches
 
-Both skills only run when you type `/better-search` or `/uni-search`. Claude won't start them by itself (set by `disable-model-invocation: true` in each `SKILL.md`). `/job-search` is the exception: the daily scheduled task needs Claude to open it, so it relies on its description instead.
+`/better-search` and `/uni-search` run when you type them. Claude can also suggest one when it would help, but it must ask you first, unless you've already used or approved that skill in the same conversation. This rule is written in each skill's description and in its first step, and in the connector's own instructions. It is an instruction to Claude rather than a technical block: the block (`disable-model-invocation: true` in `SKILL.md`) was removed on 31 December 2026 because it also stopped Claude from suggesting the skills. `/job-pick` and `/search-report` still have it.
+
+`/job-search` runs only when you or the daily scheduled task type it.
 
 To stop Claude calling the connector's tools without a skill:
 
@@ -127,7 +129,7 @@ The Claude app's own web search is separate. Turn off **Web search** in the chat
 ## 7. Check it works
 
 1. In a new chat, ask: "What's the latest version of Blender?"
-   - Claude should **not** load better-search or call the connector.
+   - Claude should **not** load better-search or call the connector without asking you first.
 2. Type `/better-search auto: What's the latest version of Blender?`
    - Claude should start a worker that searches and confirms the version on blender.org.
 3. Type `/uni-search` followed by a question.
